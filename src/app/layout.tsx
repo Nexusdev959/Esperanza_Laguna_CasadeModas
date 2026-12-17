@@ -7,7 +7,6 @@ import { Header } from "@/components/header";
 import { WhatsAppFloat } from "@/components/whatsapp-button";
 import { Analytics } from "@/components/analytics";
 import { CinematicPreloader } from "@/components/ui/CinematicPreloader";
-import { GoogleProvider } from "@/components/ui/google-provider";
 import { LocalAtelierJsonLd } from "@/components/seo/AtelierJsonLd";
 import { Plus_Jakarta_Sans } from "next/font/google";
 
@@ -71,14 +70,12 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <NotificationProvider>
-            <GoogleProvider>
-              <CinematicPreloader />
-              <Header />
-              {children}
-              <Footer />
-              <WhatsAppFloat />
-              <Analytics />
-            </GoogleProvider>
+            <CinematicPreloader />
+            <Header />
+            {children}
+            <Footer />
+            <WhatsAppFloat />
+            <Analytics />
           </NotificationProvider>
         </ThemeProvider>
       </body>

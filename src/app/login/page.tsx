@@ -1,6 +1,7 @@
 "use client";
 
 import { GoogleLogin } from '@react-oauth/google';
+import { GoogleProvider } from "@/components/ui/google-provider";
 
 import { Button } from "@/components/ui/button";
 import { Mail, Lock, ArrowRight, Sparkles } from "lucide-react";
@@ -167,16 +168,18 @@ export default function LoginPage() {
               {mounted && (
                 // color-scheme light: si difiere del iframe de Google, el navegador le pinta un fondo blanco
                 <div className="w-full flex justify-center hover:scale-[1.02] transition-transform duration-300" style={{ colorScheme: "light" }}>
-                  <GoogleLogin
-                    onSuccess={handleGoogleSuccess}
-                    onError={() => {
-                      showNotification("Fallo al iniciar sesión con Google", "error");
-                    }}
-                    theme={currentTheme === "dark" ? "filled_black" : "outline"}
-                    size="large"
-                    text="continue_with"
-                    shape="pill"
-                  />
+                  <GoogleProvider>
+                    <GoogleLogin
+                      onSuccess={handleGoogleSuccess}
+                      onError={() => {
+                        showNotification("Fallo al iniciar sesión con Google", "error");
+                      }}
+                      theme={currentTheme === "dark" ? "filled_black" : "outline"}
+                      size="large"
+                      text="continue_with"
+                      shape="pill"
+                    />
+                  </GoogleProvider>
                 </div>
               )}
             </div>

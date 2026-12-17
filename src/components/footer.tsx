@@ -63,6 +63,7 @@ export function Footer() {
                 alt="Logo Esperanza Laguna — Casa de Modas en Medellín"
                 width={120}
                 height={120}
+                sizes="64px"
                 className={`h-16 w-auto object-contain transition-transform duration-300 group-hover:scale-105 ${isDark ? "drop-shadow-[0_2px_12px_rgba(212,175,55,0.25)]" : "drop-shadow-[0_2px_12px_rgba(212,175,55,0.5)]"}`}
               />
               <div className="flex flex-col justify-center">
@@ -71,6 +72,7 @@ export function Footer() {
                   alt="Esperanza Laguna — Casa de Modas"
                   width={400}
                   height={80}
+                  sizes="147px"
                   className="h-10 w-auto object-contain dark:hidden"
                 />
                 <Image
@@ -78,6 +80,7 @@ export function Footer() {
                   alt="Esperanza Laguna — Casa de Modas"
                   width={400}
                   height={80}
+                  sizes="147px"
                   className="h-10 w-auto object-contain hidden dark:block drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]"
                 />
               </div>
@@ -215,14 +218,15 @@ export function Footer() {
             &copy; {new Date().getFullYear()} {storeName}. Diseñado para servir. Todos los derechos reservados.
           </p>
 
-          <div className="flex items-center justify-center gap-2 opacity-60 hover:opacity-100 transition-opacity duration-300">
-            <span className={`text-[11px] tracking-wider uppercase ${isDark ? "text-[#788a83]" : "text-[#5e6e68]"}`}>Designed by</span>
+          <div className="flex items-center justify-center gap-2 transition-opacity duration-300">
+            <span className={`text-[11px] tracking-wider uppercase ${isDark ? "text-[#9cb2a9]" : "text-[#4a5b54]"}`}>Designed by</span>
             {mounted && (
               <Image 
                 src={isDark ? "/logos/log5.png" : "/logos/log4.png"} 
                 alt="Diseño web Esperanza Laguna" 
                 width={200}
                 height={40}
+                sizes="100px"
                 className="h-5 w-auto object-contain brightness-90 contrast-125" 
               />
             )}

@@ -6,6 +6,8 @@ import { AnimateIn } from "@/components/ui/animate-in";
 import { TrustBar } from "@/components/trust-bar";
 import { PromotionsSection } from "@/components/promotions";
 
+export const revalidate = 60;
+
 export default function Home() {
   return (
     <>
