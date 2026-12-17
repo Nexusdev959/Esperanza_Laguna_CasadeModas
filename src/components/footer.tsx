@@ -4,29 +4,22 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Mail, MessageSquare, ShieldCheck } from "lucide-react";
-import { whatsappLink, useStorePhone } from "@/components/whatsapp-button";
+import { whatsappLink, useStoreSettings } from "@/components/whatsapp-button";
 import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
-import { api } from "@/lib/api";
 import { isPanelRoute } from "@/components/panel/panel-user";
 
 export function Footer() {
   const pathname = usePathname();
-  const [storeName, setStoreName] = useState("Esperanza Laguna Casa de Modas");
-  const [supportEmail, setSupportEmail] = useState("soporte@esperanzalaguna.com");
-  const phone = useStorePhone();
+  const settings = useStoreSettings();
+  const storeName = settings?.storeName || "Esperanza Laguna Casa de Modas";
+  const supportEmail = settings?.supportEmail || "soporte@esperanzalaguna.com";
+  const phone = settings?.phone;
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    api
-      .get("/settings")
-      .then((res) => {
-        if (res.data?.storeName) setStoreName(res.data.storeName);
-        if (res.data?.supportEmail) setSupportEmail(res.data.supportEmail);
-      })
-      .catch(console.error);
   }, []);
 
   if (isPanelRoute(pathname)) {
@@ -224,10 +217,10 @@ export function Footer() {
               <Image 
                 src={isDark ? "/logos/log5.png" : "/logos/log4.png"} 
                 alt="Diseño web Esperanza Laguna" 
-                width={200}
-                height={40}
-                sizes="100px"
-                className="h-5 w-auto object-contain brightness-90 contrast-125" 
+                width={41}
+                height={20}
+                sizes="41px"
+                className="h-5 w-[41px] object-contain brightness-90 contrast-125" 
               />
             )}
           </div>

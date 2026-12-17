@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "next-themes";
 
@@ -129,24 +130,38 @@ export const CinematicPreloader: React.FC<CinematicPreloaderProps> = ({
             className="relative z-10 flex flex-col items-center justify-center px-6"
           >
             {/* Monograma / Isotipo (Aumentado de tamaño) */}
-            <motion.img
+            <motion.div
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.7, delay: 0.1, ease: cinematicEase }}
-              src={monogramSrc}
-              alt="Monograma"
-              className="w-32 h-32 sm:w-40 sm:h-40 object-contain brightness-100 dark:brightness-105 drop-shadow-[0_6px_24px_rgba(0,0,0,0.2)] dark:drop-shadow-[0_6px_24px_rgba(0,0,0,0.7)] transition-all duration-700"
-            />
+            >
+              <Image
+                src={monogramSrc}
+                alt="Monograma"
+                width={160}
+                height={160}
+                sizes="160px"
+                priority
+                className="w-32 h-32 sm:w-40 sm:h-40 object-contain brightness-100 dark:brightness-105 drop-shadow-[0_6px_24px_rgba(0,0,0,0.2)] dark:drop-shadow-[0_6px_24px_rgba(0,0,0,0.7)] transition-all duration-700"
+              />
+            </motion.div>
 
             {/* Logotipo Tipográfico (Aumentado de tamaño) */}
-            <motion.img
+            <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.25, ease: cinematicEase }}
-              src={currentTextLogo}
-              alt="Tipografía Logo"
-              className="w-64 sm:w-76 md:w-84 h-auto mt-6 object-contain opacity-95 drop-shadow-[0_4px_16px_rgba(0,0,0,0.1)] dark:drop-shadow-[0_4px_16px_rgba(0,0,0,0.6)] transition-all duration-700"
-            />
+            >
+              <Image
+                src={currentTextLogo}
+                alt="Tipografía Logo"
+                width={336}
+                height={114}
+                sizes="336px"
+                priority
+                className="w-64 sm:w-76 md:w-84 h-auto mt-6 object-contain opacity-95 drop-shadow-[0_4px_16px_rgba(0,0,0,0.1)] dark:drop-shadow-[0_4px_16px_rgba(0,0,0,0.6)] transition-all duration-700"
+              />
+            </motion.div>
 
             {/* ================= BARRA DE COSTURA CON MÁQUINA ACTIVA ================= */}
             <div className="relative mt-12 w-64 sm:w-72 h-14 flex items-center justify-center">

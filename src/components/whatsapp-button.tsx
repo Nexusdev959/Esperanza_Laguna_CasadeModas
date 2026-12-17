@@ -17,10 +17,16 @@ export const whatsappLink = (phone: string | null | undefined, text: string) => 
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 };
 
-export const useStorePhone = () => {
-  const { data } = useSWR("/settings", fetcher);
-  return (data as { phone?: string } | undefined)?.phone;
+export const useStoreSettings = () => {
+  const { data } = useSWR<{ phone?: string; storeName?: string; supportEmail?: string; bannerMessage?: string }>(
+    "/settings",
+    fetcher,
+    { dedupingInterval: 60_000, revalidateOnFocus: false },
+  );
+  return data;
 };
+
+export const useStorePhone = () => useStoreSettings()?.phone;
 
 // La ficha de producto y el pago ya tienen su propio botón: ahí el flotante solo estorbaría
 const HIDDEN = ["/products/", "/checkout"];

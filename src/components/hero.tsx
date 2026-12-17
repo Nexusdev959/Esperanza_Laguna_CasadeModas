@@ -133,10 +133,9 @@ export function HeroCinematic() {
       {/* ================= CONTENIDO EDITORIAL ================= */}
       <h1 className="sr-only">Esperanza Laguna: uniformes reglamentarios, insignias bordadas y confección en Medellín, Antioquia</h1>
       <div
-        className={`relative z-20 w-full mx-auto px-6 pt-20 lg:pt-0 pointer-events-none flex flex-col-reverse items-center gap-8 ${hasGarments ? "max-w-7xl lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-12" : "max-w-4xl"
-          }`}
+        className="relative z-20 w-full mx-auto px-6 pt-20 lg:pt-0 pointer-events-none flex flex-col-reverse items-center gap-8 max-w-7xl lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-12 min-h-[420px] lg:min-h-[480px]"
       >
-        <div className={`text-center flex flex-col items-center ${hasGarments ? "lg:text-left lg:items-start" : ""}`}>
+        <div className="text-center flex flex-col items-center lg:text-left lg:items-start">
           {/* initial={false}: el primer titular se pinta de inmediato (LCP), las animaciones son solo para los cambios */}
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
@@ -145,14 +144,13 @@ export function HeroCinematic() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -15 }}
               transition={{ duration: 0.7, ease: [0.25, 1, 0.5, 1] }}
-              className={`flex flex-col items-center ${hasGarments ? "lg:items-start" : ""}`}
+              className="flex flex-col items-center lg:items-start"
             >
               {/* Título de Alta Costura */}
               <h2 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-serif font-light tracking-tight leading-[1.05] mb-5 drop-shadow-sm dark:drop-shadow-[0_8px_30px_rgba(0,0,0,0.85)]">
                 <span className="italic font-normal block text-[#1a2b22] dark:text-[#f2f5f3]">{slide.title}</span>
                 <span
-                  className={`font-sans font-normal tracking-[0.28em] text-[#1c785f] dark:text-[#e2c275] uppercase text-xl sm:text-3xl md:text-4xl mt-3 block pl-[0.28em] ${hasGarments ? "lg:pl-0" : ""
-                    }`}
+                  className="font-sans font-normal tracking-[0.28em] text-[#1c785f] dark:text-[#e2c275] uppercase text-xl sm:text-3xl md:text-4xl mt-3 block pl-[0.28em] lg:pl-0"
                 >
                   {slide.highlight}
                 </span>
@@ -164,7 +162,7 @@ export function HeroCinematic() {
               </p>
 
               {/* CTA principal sólido + secundario de texto */}
-              <div className={`flex flex-col sm:flex-row items-center gap-4 sm:gap-6 ${hasGarments ? "lg:items-center" : ""}`}>
+              <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 lg:items-center">
                 <Link
                   href={slide.cta.link}
                   className="pointer-events-auto group inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-[#1c785f] hover:bg-[#166450] dark:bg-[#d4af37] dark:hover:bg-[#e2c275] text-white dark:text-[#0b1410] text-xs sm:text-[13px] font-sans font-semibold tracking-[0.18em] uppercase transition-all duration-300 hover:scale-[1.03] active:scale-95 shadow-[0_10px_30px_rgba(28,120,95,0.25)] dark:shadow-[0_10px_30px_rgba(212,175,55,0.25)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#2ec4a6]"
@@ -184,11 +182,15 @@ export function HeroCinematic() {
         </div>
 
         {/* ================= PASARELA: PRENDAS REALES DEL CATÁLOGO ================= */}
-        {hasGarments && (
-          <div className="relative w-[42vw] max-w-[13rem] sm:max-w-[15rem] lg:max-w-[21rem] lg:w-full aspect-[3/4.3] -translate-x-[36%] lg:translate-x-0 pointer-events-auto"
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
-          >
+        <div
+          className="relative w-[42vw] max-w-[13rem] sm:max-w-[15rem] lg:max-w-[21rem] lg:w-full aspect-[3/4.3] -translate-x-[36%] lg:translate-x-0 pointer-events-auto"
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+        >
+          {!hasGarments && (
+            <div className="w-full h-full rounded-t-full rounded-b-3xl border border-[#d4af37]/20 bg-[#e9efeb]/40 dark:bg-[#0b1410]/40" aria-hidden="true" />
+          )}
+          {hasGarments && (
             <AnimatePresence initial={false}>
               {deck.map((pos, k) => {
                 const n = step + k;
@@ -219,7 +221,7 @@ export function HeroCinematic() {
                     >
                       {/* Zoom editorial lento mientras la prenda está al frente */}
                       <motion.img
-                        src={cldImage(g.image, 720)}
+                        src={cldImage(g.image, 640)}
                         alt={front ? `${g.name} en Medellín - Esperanza Laguna` : ""}
                         initial={false}
                         animate={{ scale: front && !reduceMotion ? 1 : 1.12 }}
@@ -242,8 +244,8 @@ export function HeroCinematic() {
                 );
               })}
             </AnimatePresence>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* ================= INDICADORES DE PROGRESO DE DIAPOSITIVAS ================= */}

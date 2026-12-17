@@ -7,7 +7,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, MotionConfig } from "framer-motion";
-import { api } from "@/lib/api";
+import { useStoreSettings } from "./whatsapp-button";
 import { isPanelRoute } from "@/components/panel/panel-user";
 import { Cart } from "./cart";
 import { BRAND_BUTTON, FOCUS, NAV_LINKS, SERVICE_GROUPS, SERVICES_KEY, matches, readUserRoute, subscribeNever } from "./header/headerConfig";
@@ -21,7 +21,7 @@ export function Header() {
   const pathname = usePathname();
   const [prevPathname, setPrevPathname] = useState(pathname);
   const userRoute = mounted ? readUserRoute() : "/login";
-  const [bannerMessage, setBannerMessage] = useState<string | null>(null);
+  const bannerMessage = useStoreSettings()?.bannerMessage || null;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -38,10 +38,6 @@ export function Header() {
     setPrevPathname(pathname);
     setIsMobileMenuOpen(false); setIsSearchOpen(false); setIsServicesOpen(false);
   }
-
-  useEffect(() => {
-    api.get("/settings").then((res) => { if (res.data?.bannerMessage) setBannerMessage(res.data.bannerMessage); }).catch(() => {});
-  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
