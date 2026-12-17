@@ -2,9 +2,9 @@ import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Pilypage',
-    short_name: 'Pilypage',
-    description: 'Gestión y catálogo de Pilypage',
+    name: 'Esperanza Laguna',
+    short_name: 'Esperanza Laguna',
+    description: 'Catálogo de uniformes reglamentarios, insignias bordadas y confección en Medellín — Esperanza Laguna',
     start_url: '/',
     display: 'standalone',
     background_color: '#ffffff',

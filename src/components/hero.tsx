@@ -131,7 +131,7 @@ export function HeroCinematic() {
       <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#f4f7f5] dark:from-[#050807] to-transparent z-10 pointer-events-none transition-colors duration-700" />
 
       {/* ================= CONTENIDO EDITORIAL ================= */}
-      <h1 className="sr-only">Esperanza Laguna: uniformes para clubes y moda colombiana</h1>
+      <h1 className="sr-only">Esperanza Laguna: uniformes reglamentarios, insignias bordadas y confección en Medellín, Antioquia</h1>
       <div
         className={`relative z-20 w-full mx-auto px-6 pt-20 lg:pt-0 pointer-events-none flex flex-col-reverse items-center gap-8 ${hasGarments ? "max-w-7xl lg:grid lg:grid-cols-[1.1fr_1fr] lg:gap-12" : "max-w-4xl"
           }`}
@@ -220,7 +220,7 @@ export function HeroCinematic() {
                       {/* Zoom editorial lento mientras la prenda está al frente */}
                       <motion.img
                         src={cldImage(g.image, 720)}
-                        alt={front ? g.name : ""}
+                        alt={front ? `${g.name} en Medellín - Esperanza Laguna` : ""}
                         initial={false}
                         animate={{ scale: front && !reduceMotion ? 1 : 1.12 }}
                         transition={{ duration: front ? SLIDE_MS / 1000 : 0.9, ease: "linear" }}

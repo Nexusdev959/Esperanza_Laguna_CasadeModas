@@ -9,7 +9,7 @@ import { AnimateIn } from "@/components/ui/animate-in";
 import { useNotification } from "@/components/ui/notification-provider";
 
 import { useState, useEffect } from "react";
-import { api } from "@/lib/api";
+import { api, setSessionUser } from "@/lib/api";
 import { useRouter } from "next/navigation";
 
 export default function RegisterPage() {
@@ -55,7 +55,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const res = await api.post('/auth/register', { name, email, password, club });
-      localStorage.setItem('jwt_token', res.data.token);
+      setSessionUser(res.data.user);
       showNotification("Cuenta creada exitosamente. Redirigiendo...", "success");
       setTimeout(() => {
         router.replace("/account");
@@ -74,7 +74,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       const res = await api.post('/auth/google', { token: credential, club });
-      localStorage.setItem('jwt_token', res.data.token);
+      setSessionUser(res.data.user);
       showNotification("Cuenta creada exitosamente. Redirigiendo...", "success");
       const role = res.data.user.role;
       setTimeout(() => {
@@ -103,7 +103,7 @@ export default function RegisterPage() {
           <div className="bg-[var(--surface)]/60 backdrop-blur-2xl border border-[var(--border-color)] rounded-[2rem] p-6 sm:p-10 shadow-2xl flex flex-col items-center">
             
             <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--foreground)] mb-2 text-center tracking-tight">Crear Cuenta</h1>
-            <p className="text-[var(--muted)] text-sm mb-8 text-center leading-relaxed">Únete a Pilypage y descubre una nueva forma de comprar.</p>
+            <p className="text-[var(--muted)] text-sm mb-8 text-center leading-relaxed">Únete a Esperanza Laguna y descubre una nueva forma de comprar.</p>
 
             {pendingGoogle && mounted && (
               <div role="status" className="w-full mb-8 p-4 rounded-2xl ring-2 ring-primary/60 bg-primary/5 flex flex-col gap-3">

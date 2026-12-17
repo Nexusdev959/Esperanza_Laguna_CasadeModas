@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Camera } from "lucide-react";
 import { api } from "@/lib/api";
 import { useNotification } from "@/components/ui/notification-provider";
@@ -153,9 +154,12 @@ export function UserProfileCard({ isCollapsed = false }: UserProfileCardProps) {
               : "w-36 h-36 ring-2 ring-white dark:ring-[#070d0b] shadow-xl dark:shadow-none"
             }`}
         >
-          <img
+          <Image
             src={displayAvatar}
             alt="User Profile"
+            width={144}
+            height={144}
+            unoptimized
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
 

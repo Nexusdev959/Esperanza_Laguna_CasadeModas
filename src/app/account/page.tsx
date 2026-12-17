@@ -1,19 +1,33 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Package, MapPin, User, Mailbox, CheckCircle, FileText, CreditCard } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CreditCard, Mailbox, MapPin, Package, User } from "lucide-react";
 import { PanelSidebar } from "@/components/panel/panel-sidebar";
 import { PanelHeader } from "@/components/panel/panel-header";
 import { PanelUserProvider, usePanelUser } from "@/components/panel/panel-user";
-
-import { api } from "@/lib/api";
 import { useNotification } from "@/components/ui/notification-provider";
-import { itemDetails } from "@/store/cart";
-import { cldImage } from "@/lib/cloudinary";
-import { addLinesToCart } from "@/lib/reorder";
+import { api } from "@/lib/api";
+import { AccountProfileTab } from "@/components/account/AccountProfileTab";
+import { AccountOrdersTab } from "@/components/account/AccountOrdersTab";
+import { AccountPaymentsTab } from "@/components/account/AccountPaymentsTab";
+import { AccountPqrsTab } from "@/components/account/AccountPqrsTab";
+import { AccountAddressesTab } from "@/components/account/AccountAddressesTab";
+
+const ORDER_STATUS_MAP: Record<string, string> = {
+  PENDING_ADVANCE: "Pago Inicial Pendiente",
+  IN_PREPARATION: "En Preparación",
+  IN_CONFECTION: "En Confección",
+  QUALITY_CONTROL: "Control de Calidad",
+  PENDING_FINAL_PAY: "Pago Final Pendiente",
+  READY_TO_SHIP: "Listo para Envío",
+  SHIPPED: "Enviado",
+  DELIVERED: "Entregado",
+  CANCELLED: "Cancelado",
+};
+
+const getOrderStatusLabel = (status: string) => ORDER_STATUS_MAP[status] || status;
 
 export default function AccountPage() {
-  // Cualquier usuario con sesión; el provider valida el token contra el backend antes de mostrar nada
   return (
     <PanelUserProvider>
       <AccountPanel />
@@ -33,469 +47,45 @@ function AccountPanel() {
   const { showNotification, confirm } = useNotification();
 
   useEffect(() => {
-    Promise.all([api.get('/orders/me'), api.get('/auth/addresses'), api.get('/pqrs/my')])
+    Promise.all([api.get("/orders/me"), api.get("/auth/addresses"), api.get("/pqrs/my")])
       .then(([ordersRes, addrRes, pqrsRes]) => {
         setOrders(ordersRes.data);
         setAddresses(addrRes.data);
         setPqrsCases(pqrsRes.data);
       })
-      .catch((error) => {
-        console.error("Error fetching data:", error);
-        showNotification('No pudimos cargar toda tu información. Intenta recargar la página.', 'error');
-      })
+      .catch(() => showNotification("No pudimos cargar toda tu información. Intenta recargar.", "error"))
       .finally(() => setIsLoading(false));
   }, [showNotification]);
-
-  const getStatusBadge = (status: string) => {
-    const badges: any = {
-      'OPEN': <span className="px-2.5 py-1 bg-amber-500/10 text-amber-600 border border-amber-500/20 rounded-full text-xs font-medium">Abierto</span>,
-      'IN_PROGRESS': <span className="px-2.5 py-1 bg-blue-500/10 text-blue-600 border border-blue-500/20 rounded-full text-xs font-medium">En Progreso</span>,
-      'RESOLVED': <span className="px-2.5 py-1 bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 rounded-full text-xs font-medium">Resuelto</span>,
-      'CLOSED': <span className="px-2.5 py-1 bg-gray-500/10 text-gray-600 border border-gray-500/20 rounded-full text-xs font-medium">Cerrado</span>,
-    };
-    return badges[status] || badges['OPEN'];
-  };
-
-  const getOrderStatusLabel = (status: string) => {
-    const map: any = {
-      'PENDING_ADVANCE': 'Pago Inicial Pendiente',
-      'IN_PREPARATION': 'En Preparación',
-      'IN_CONFECTION': 'En Confección',
-      'QUALITY_CONTROL': 'Control de Calidad',
-      'PENDING_FINAL_PAY': 'Pago Final Pendiente',
-      'READY_TO_SHIP': 'Listo para Envío',
-      'SHIPPED': 'Enviado',
-      'DELIVERED': 'Entregado',
-      'CANCELLED': 'Cancelado'
-    };
-    return map[status] || status;
-  };
-
-  const getTypeLabel = (type: string) => {
-    const types: any = {
-      'PETITION': 'Petición',
-      'COMPLAINT': 'Queja',
-      'CLAIM': 'Reclamo',
-      'SUGGESTION': 'Sugerencia'
-    };
-    return types[type] || type;
-  };
 
   const links = [
     { id: "historial", icon: Package, label: "Historial de Compras" },
     { id: "pagos", icon: CreditCard, label: "Mis Pagos" },
     { id: "pqrs", icon: Mailbox, label: "Mis Casos PQRS" },
     { id: "perfil", icon: User, label: "Perfil" },
-    { id: "direcciones", icon: MapPin, label: "Mis Direcciones" }
+    { id: "direcciones", icon: MapPin, label: "Mis Direcciones" },
   ];
 
   return (
     <div className="flex h-screen bg-[var(--background)] overflow-hidden">
-      <PanelSidebar
-        links={links.map((link) => ({
-          key: link.id,
-          icon: link.icon,
-          label: link.label,
-          onClick: () => setActiveTab(link.id),
-          active: activeTab === link.id,
-        }))}
-      />
-
+      <PanelSidebar links={links.map((l) => ({ key: l.id, icon: l.icon, label: l.label, onClick: () => setActiveTab(l.id), active: activeTab === l.id }))} />
       <main className="flex-1 overflow-y-auto bg-[var(--background)]">
         <PanelHeader title="Mi Cuenta" />
         {isLoading ? (
-          <div className="flex justify-center py-24">
-            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#2ec4a6]" />
-          </div>
+          <div className="flex justify-center py-24"><div className="animate-spin rounded-full h-10 w-10 border-b-2 border-[#2ec4a6]" /></div>
         ) : (
-        <div className="p-6">
-          {/* Cuentas creadas antes de que el club fuera obligatorio */}
-          {!user.club && activeTab !== "perfil" && (
-            <div role="status" className="mb-6 p-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-sm text-[var(--foreground)]">Cuéntanos a qué club perteneces para atender mejor tus pedidos.</p>
-              <button onClick={() => setActiveTab("perfil")} className="px-4 py-2 bg-primary text-white rounded-xl text-sm font-medium hover:bg-primary/90 transition-colors shrink-0">
-                Completar perfil
-              </button>
-            </div>
-          )}
-            
-            {activeTab === "perfil" && (
-              <div className="animate-fade-in-up">
-                <h2 className="text-2xl font-sans font-semibold tracking-tight mb-6 text-[var(--foreground)]">Personalización del Perfil</h2>
-                <div className="bg-[var(--surface)] border border-[var(--border-color)] rounded-2xl p-6 shadow-sm">
-                  <form className="space-y-6" onSubmit={async (e) => {
-                    e.preventDefault();
-                    const formData = new FormData(e.currentTarget);
-                    try {
-                      const res = await api.put('/auth/profile', {
-                        name: formData.get('name'),
-                        phone: formData.get('phone'),
-                        club: formData.get('club')
-                      });
-                      setUser(res.data);
-                      showNotification('Perfil actualizado correctamente', 'success');
-                    } catch (error: any) {
-                      console.error(error);
-                      showNotification(error.response?.data?.error || 'Error al actualizar el perfil', 'error');
-                    }
-                  }}>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <label className="text-xs font-medium text-[var(--foreground)]">Nombre Completo</label>
-                        <input name="name" type="text" defaultValue={user?.name || ''} className="w-full px-4 py-3 bg-[var(--background)] border border-[var(--border-color)] rounded-xl text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none" />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-xs font-medium text-[var(--foreground)]">Correo Electrónico</label>
-                        <input type="email" defaultValue={user?.email || ''} disabled className="w-full px-4 py-3 bg-[var(--background)] border border-[var(--border-color)] rounded-xl text-sm opacity-60 cursor-not-allowed" />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-xs font-medium text-[var(--foreground)]">Teléfono Móvil</label>
-                        <input name="phone" type="tel" defaultValue={user?.phone || ''} placeholder="+57 300 000 0000" className="w-full px-4 py-3 bg-[var(--background)] border border-[var(--border-color)] rounded-xl text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none" />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-xs font-medium text-[var(--foreground)]">Club al que perteneces</label>
-                        <input name="club" type="text" required minLength={2} maxLength={120} defaultValue={user?.club || ''} placeholder="Ej. Conquistadores Orión" className="w-full px-4 py-3 bg-[var(--background)] border border-[var(--border-color)] rounded-xl text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none" />
-                      </div>
-                    </div>
-
-                    <div className="pt-6 border-t border-[var(--border-color)] flex justify-end">
-                      <button type="submit" className="px-6 py-3 bg-primary text-white rounded-xl text-sm font-medium hover:bg-primary/90 transition-colors">
-                        Guardar Cambios
-                      </button>
-                    </div>
-                  </form>
-                </div>
+          <div className="p-6">
+            {!user.club && activeTab !== "perfil" && (
+              <div role="status" className="mb-6 p-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-sm text-[var(--foreground)]">Cuéntanos a qué club perteneces para atender mejor tus pedidos.</p>
+                <button onClick={() => setActiveTab("perfil")} className="px-4 py-2 bg-primary text-white rounded-xl text-sm font-medium hover:bg-primary/90 transition-colors shrink-0">Completar perfil</button>
               </div>
             )}
-
-            {activeTab === "historial" && (
-              <div className="animate-fade-in-up">
-                <h2 className="text-2xl font-sans font-semibold tracking-tight mb-6 text-[var(--foreground)]">Historial de Compras</h2>
-                <div className="space-y-6">
-                  {orders.length === 0 ? (
-                    <div className="bg-[var(--surface)] border border-[var(--border-color)] rounded-2xl p-6 shadow-sm text-center">
-                      <p className="text-[var(--muted)] text-sm mb-4">No tienes compras registradas aún.</p>
-                      <button 
-                        onClick={() => window.location.href = '/catalogo'}
-                        className="px-6 py-2 bg-primary text-white rounded-xl text-sm font-medium hover:bg-primary/90 transition-colors"
-                      >
-                        Explorar Productos
-                      </button>
-                    </div>
-                  ) : (
-                    orders.map(order => (
-                      <div key={order.id} className="bg-[var(--surface)] border border-[var(--border-color)] rounded-2xl p-6 shadow-sm space-y-4">
-                        <div className="flex justify-between items-start border-b border-[var(--border-color)] pb-4">
-                          <div>
-                            <p className="text-sm text-[var(--muted)] mb-1">Pedido #{order.id.slice(0, 8).toUpperCase()}</p>
-                            <p className="font-medium text-[var(--foreground)]">{new Date(order.createdAt).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
-                          </div>
-                          <div className="text-right">
-                            <p className="font-medium text-[var(--foreground)] mb-1">{(parseFloat(order.totalAmount || '0')).toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}</p>
-                            <span className="px-3 py-1 bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-500 text-xs rounded-full border border-yellow-200 dark:border-yellow-900 font-medium uppercase tracking-wide">{getOrderStatusLabel(order.status)}</span>
-                          </div>
-                        </div>
-
-                        {(order.trackingNumber || order.shippingCarrier) && (
-                          <div className="bg-blue-500/10 border border-blue-500/20 p-4 rounded-xl flex items-start gap-3 mt-2">
-                            <Package className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
-                            <div>
-                              <p className="text-sm font-semibold text-blue-700 dark:text-blue-400">Información de Envío</p>
-                              {order.shippingCarrier && <p className="text-xs text-blue-600 dark:text-blue-300 mt-1"><strong>Agencia/Transportadora:</strong> {order.shippingCarrier}</p>}
-                              {order.trackingNumber && <p className="text-xs text-blue-600 dark:text-blue-300"><strong>Guía/Indicaciones:</strong> {order.trackingNumber}</p>}
-                            </div>
-                          </div>
-                        )}
-                        
-                        {order.items?.map((item: any) => (
-                          <div key={item.id} className="flex items-center space-x-4 pt-2">
-                            <div className="w-16 h-20 bg-[var(--background)] rounded-lg overflow-hidden border border-[var(--border-color)]">
-                               <img src={cldImage(item.product?.images?.[0] || "https://images.unsplash.com/photo-1539533113208-f6df8cc8b543?w=200&q=80", 200)} alt={item.product?.name || 'Producto'} className="w-full h-full object-cover" />
-                            </div>
-                            <div>
-                              <h4 className="text-sm font-medium text-[var(--foreground)]">{item.product?.name || 'Producto Desconocido'}</h4>
-                              {itemDetails(item) && <p className="text-xs text-[var(--muted)]">{itemDetails(item)}</p>}
-                              <p className="text-sm text-[var(--muted)]">Precio: {(parseFloat(item.price || '0')).toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}</p>
-                              <p className="text-sm text-[var(--muted)]">Cant: {item.quantity}</p>
-                            </div>
-                          </div>
-                        ))}
-                        
-                        <div className="pt-4 border-t border-[var(--border-color)] flex flex-wrap gap-2 justify-end">
-                           <button
-                             onClick={async () => {
-                               // Repite el pedido con los mismos integrantes, tallas y opciones; el precio es el de hoy
-                               const { added, skipped } = await addLinesToCart(order.items.filter((i: any) => !i.isGift));
-                               showNotification(added
-                                 ? skipped ? `Agregamos ${added} producto(s); ${skipped} ya no está(n) disponible(s).` : 'Pedido copiado al carrito. Revisa las tallas antes de comprar.'
-                                 : 'Los productos de este pedido ya no están disponibles.', added ? 'success' : 'error');
-                             }}
-                             className="text-sm border border-primary/30 text-primary px-4 py-2 rounded-xl hover:bg-primary/10 transition-colors font-medium"
-                           >
-                             Volver a pedir
-                           </button>
-                           <button onClick={() => window.location.href = `/track-order?ref=${order.id}`} className="text-sm border border-[var(--border-color)] px-4 py-2 rounded-xl text-[var(--foreground)] hover:bg-[var(--background)] transition-colors font-medium">
-                             Rastrear Pedido
-                           </button>
-                           
-                           {order.payments && order.payments.length > 0 && (
-                             <div className="w-full mt-4 mb-2 bg-[var(--background)] p-4 rounded-xl border border-[var(--border-color)]">
-                               <h5 className="text-xs font-bold uppercase tracking-wider text-[var(--muted)] mb-3">Historial de Pagos de este Pedido:</h5>
-                               <div className="space-y-2">
-                                 {order.payments.map((p: any) => (
-                                   <div key={p.id} className="flex justify-between items-center text-sm">
-                                     <div>
-                                       <span className="font-medium text-[var(--foreground)]">{((Number(p.amountInCents) || 0) / 100).toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}</span>
-                                       <span className="text-[var(--muted)] ml-2 text-xs">{new Date(p.createdAt).toLocaleDateString()} - {p.paymentMethod || 'Wompi'}</span>
-                                     </div>
-                                     <span className={`px-2 py-1 rounded text-xs font-medium ${p.status === 'APPROVED' ? 'bg-emerald-500/10 text-emerald-600' : p.status === 'PENDING' ? 'bg-amber-500/10 text-amber-600' : 'bg-red-500/10 text-red-600'}`}>
-                                       {p.status}
-                                     </span>
-                                   </div>
-                                 ))}
-                               </div>
-                             </div>
-                           )}
-
-                           {order.status === 'PENDING_ADVANCE' || order.status === 'PENDING_FINAL_PAY' ? (
-                             <>
-                               <button onClick={() => window.location.href = `/checkout/${order.id}`} className="text-sm px-4 py-2 bg-amber-600 text-white hover:bg-amber-700 rounded-xl transition-colors font-medium shadow-sm">
-                                 Pagar con Wompi
-                               </button>
-                               <label className={`text-sm px-4 py-2 border border-primary/30 text-primary rounded-xl font-medium cursor-pointer transition-colors ${uploadingOrder === order.id ? 'opacity-70 pointer-events-none' : 'hover:bg-primary/10'}`}>
-                                 {uploadingOrder === order.id ? 'Subiendo...' : 'Subir Comprobante'}
-                               <input type="file" className="hidden" accept="image/*,.pdf" onChange={async (e) => {
-                                 if (e.target.files && e.target.files[0]) {
-                                   setUploadingOrder(order.id);
-                                   const formData = new FormData();
-                                   formData.append('proof', e.target.files[0]);
-                                   formData.append('orderId', order.id);
-                                   try {
-                                     await api.post('/payments/wompi/proof', formData, {
-                                       headers: { 'Content-Type': 'multipart/form-data' }
-                                     });
-                                     showNotification('Comprobante enviado. La validación tomará de 24 a 72 horas.', 'success');
-                                   } catch (error) {
-                                     console.error(error);
-                                     showNotification('Error al enviar el comprobante.', 'error');
-                                   } finally {
-                                     setUploadingOrder(null);
-                                   }
-                                 }
-                               }} />
-                             </label>
-                           </>
-                           ) : null}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
-
-            {activeTab === "pagos" && (
-              <div className="animate-fade-in-up">
-                <h2 className="text-2xl font-sans font-semibold tracking-tight mb-6 text-[var(--foreground)]">Mis Pagos</h2>
-                <div className="space-y-6">
-                  {orders.flatMap(o => (o.payments || []).map((p: any) => ({ ...p, order: o }))).length === 0 ? (
-                    <div className="bg-[var(--surface)] border border-[var(--border-color)] rounded-2xl p-6 shadow-sm text-center">
-                      <CreditCard className="w-10 h-10 mx-auto text-[var(--muted)] mb-3" />
-                      <p className="text-[var(--muted)] text-sm mb-4">No tienes pagos registrados aún.</p>
-                    </div>
-                  ) : (
-                    orders
-                      .flatMap(o => (o.payments || []).map((p: any) => ({ ...p, order: o })))
-                      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-                      .map((payment: any) => (
-                        <div key={payment.id} className="bg-[var(--surface)] border border-[var(--border-color)] rounded-2xl p-6 shadow-sm flex flex-col md:flex-row justify-between gap-4 items-start md:items-center">
-                          <div>
-                            <div className="flex items-center gap-2 mb-1">
-                              <h3 className="font-medium text-[var(--foreground)]">{((Number(payment.amountInCents) || 0) / 100).toLocaleString('es-CO', { style: 'currency', currency: 'COP' })}</h3>
-                              <span className={`px-2 py-0.5 rounded text-xs font-medium border ${payment.status === 'APPROVED' ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' : payment.status === 'PENDING' ? 'bg-amber-500/10 text-amber-600 border-amber-500/20' : 'bg-red-500/10 text-red-600 border-red-500/20'}`}>
-                                {payment.status === 'APPROVED' ? 'Aprobado' : payment.status === 'PENDING' ? 'En Revisión' : 'Rechazado'}
-                              </span>
-                            </div>
-                            <p className="text-sm text-[var(--muted)]">Ref: {payment.reference} • {payment.paymentMethod || 'Wompi'}</p>
-                            <p className="text-xs text-[var(--muted)] mt-1">{new Date(payment.createdAt).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })}</p>
-                          </div>
-                          
-                          <div className="bg-[var(--background)] p-3 rounded-xl border border-[var(--border-color)] text-sm min-w-[200px]">
-                            <p className="text-xs font-bold text-[var(--muted)] uppercase mb-1">Relacionado a:</p>
-                            <p className="font-medium text-[var(--foreground)]">Pedido #{payment.order.id.slice(0, 8).toUpperCase()}</p>
-                            <p className="text-xs text-primary mt-0.5">
-                              Estado actual: {getOrderStatusLabel(payment.order.status)}
-                            </p>
-                          </div>
-                        </div>
-                      ))
-                  )}
-                </div>
-              </div>
-            )}
-
-            {activeTab === "pqrs" && (
-              <div className="animate-fade-in-up">
-                <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-2xl font-sans font-semibold tracking-tight text-[var(--foreground)]">Mis Casos y Reclamos</h2>
-                  <button onClick={() => window.location.href = '/contact'} className="px-4 py-2 bg-[var(--surface)] border border-[var(--border-color)] text-[var(--foreground)] rounded-xl text-sm font-medium hover:bg-[var(--background)] transition-colors">
-                    Crear Nuevo Caso
-                  </button>
-                </div>
-                
-                <div className="space-y-6">
-                  {pqrsCases.length === 0 ? (
-                    <div className="bg-[var(--surface)] border border-[var(--border-color)] rounded-2xl p-6 shadow-sm text-center">
-                      <Mailbox className="w-10 h-10 mx-auto text-[var(--muted)] mb-3" />
-                      <p className="text-[var(--muted)] text-sm mb-4">No tienes casos reportados.</p>
-                    </div>
-                  ) : (
-                    pqrsCases.map(pqrs => (
-                      <div key={pqrs.id} className="bg-[var(--surface)] border border-[var(--border-color)] rounded-2xl overflow-hidden shadow-sm">
-                        <div className="p-6 border-b border-[var(--border-color)] flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                          <div>
-                            <div className="flex items-center gap-3 mb-2">
-                              <h3 className="font-medium text-[var(--foreground)]">Caso #{pqrs.caseNumber}</h3>
-                              {getStatusBadge(pqrs.status)}
-                            </div>
-                            <div className="flex items-center gap-4 text-xs text-[var(--muted)]">
-                              <span><strong>Tipo:</strong> {getTypeLabel(pqrs.type)}</span>
-                              <span><strong>Fecha:</strong> {new Date(pqrs.createdAt).toLocaleDateString()}</span>
-                              {pqrs.orderId && <span><strong>Pedido:</strong> #{pqrs.orderId.slice(0,8).toUpperCase()}</span>}
-                            </div>
-                          </div>
-                        </div>
-                        
-                        <div className="p-6 space-y-4">
-                          <div className="bg-[var(--background)] p-4 rounded-xl text-sm text-[var(--foreground)] leading-relaxed">
-                            <span className="block text-xs font-bold uppercase tracking-wider text-[var(--muted)] mb-2">Tu Reporte:</span>
-                            {pqrs.description}
-                          </div>
-
-                          {(pqrs.status === 'RESOLVED' || pqrs.status === 'CLOSED') && pqrs.replyText && (
-                            <div className="bg-emerald-500/5 border border-emerald-500/20 p-4 rounded-xl mt-4">
-                              <div className="flex items-center gap-2 text-emerald-600 mb-2">
-                                <CheckCircle className="w-4 h-4" />
-                                <span className="text-xs font-bold uppercase tracking-wider">Respuesta Oficial</span>
-                              </div>
-                              <p className="text-sm text-[var(--foreground)] leading-relaxed">{pqrs.replyText}</p>
-                              
-                              {pqrs.replyPdfUrl && (
-                                <div className="mt-4 pt-4 border-t border-emerald-500/10">
-                                  <a 
-                                    href={pqrs.replyPdfUrl} 
-                                    target="_blank" 
-                                    rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500 text-white rounded-lg text-sm font-medium hover:bg-emerald-600 transition-colors"
-                                  >
-                                    <FileText className="w-4 h-4" /> Descargar PDF de Resolución
-                                  </a>
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </div>
-            )}
-
-            {activeTab === "direcciones" && (
-              <div className="animate-fade-in-up">
-                <div className="flex justify-between items-center mb-6">
-                  <h2 className="text-2xl font-sans font-semibold tracking-tight text-[var(--foreground)]">Mis Direcciones</h2>
-                  <button onClick={() => setShowAddressForm(!showAddressForm)} className="px-4 py-2 bg-primary text-white rounded-xl text-sm font-medium hover:bg-primary/90 transition-colors">
-                    {showAddressForm ? 'Cancelar' : 'Agregar Dirección'}
-                  </button>
-                </div>
-
-                {showAddressForm && (
-                  <form className="bg-[var(--surface)] border border-[var(--border-color)] rounded-2xl p-6 shadow-sm mb-6 space-y-4" onSubmit={async (e) => {
-                    e.preventDefault();
-                    const formData = new FormData(e.currentTarget);
-                    try {
-                      const res = await api.post('/auth/addresses', {
-                        name: formData.get('name'),
-                        street: formData.get('street'),
-                        city: formData.get('city'),
-                        state: formData.get('state'),
-                        zip: formData.get('zip'),
-                        isDefault: formData.get('isDefault') === 'on'
-                      });
-                      setAddresses([res.data, ...addresses]);
-                      setShowAddressForm(false);
-                      showNotification('Dirección agregada correctamente', 'success');
-                    } catch (error) {
-                      console.error(error);
-                      showNotification('Error al agregar dirección', 'error');
-                    }
-                  }}>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-xs font-medium text-[var(--foreground)]">Nombre (Ej: Casa)</label>
-                        <input name="name" required className="w-full mt-1 px-4 py-2 bg-[var(--background)] border border-[var(--border-color)] rounded-xl text-sm outline-none" />
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-[var(--foreground)]">Dirección (Calle, Carrera)</label>
-                        <input name="street" required className="w-full mt-1 px-4 py-2 bg-[var(--background)] border border-[var(--border-color)] rounded-xl text-sm outline-none" />
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-[var(--foreground)]">Ciudad</label>
-                        <input name="city" required className="w-full mt-1 px-4 py-2 bg-[var(--background)] border border-[var(--border-color)] rounded-xl text-sm outline-none" />
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-[var(--foreground)]">Departamento / Estado</label>
-                        <input name="state" required className="w-full mt-1 px-4 py-2 bg-[var(--background)] border border-[var(--border-color)] rounded-xl text-sm outline-none" />
-                      </div>
-                      <div>
-                        <label className="text-xs font-medium text-[var(--foreground)]">Código Postal (Opcional)</label>
-                        <input name="zip" className="w-full mt-1 px-4 py-2 bg-[var(--background)] border border-[var(--border-color)] rounded-xl text-sm outline-none" />
-                      </div>
-                      <div className="flex items-center space-x-2 pt-6">
-                        <input type="checkbox" name="isDefault" id="isDefault" className="rounded" />
-                        <label htmlFor="isDefault" className="text-sm text-[var(--foreground)]">Establecer como principal</label>
-                      </div>
-                    </div>
-                    <div className="flex justify-end mt-4">
-                      <button type="submit" className="px-6 py-2 bg-primary text-white rounded-xl text-sm font-medium">Guardar Dirección</button>
-                    </div>
-                  </form>
-                )}
-
-                {addresses.length === 0 && !showAddressForm ? (
-                  <div className="bg-[var(--surface)] border border-[var(--border-color)] rounded-2xl p-6 shadow-sm text-center">
-                    <MapPin className="w-10 h-10 mx-auto text-[var(--muted)] mb-3" />
-                    <p className="text-[var(--muted)] text-sm mb-4">Aún no tienes direcciones guardadas.</p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {addresses.map(addr => (
-                      <div key={addr.id} className="bg-[var(--surface)] border border-[var(--border-color)] rounded-2xl p-5 shadow-sm relative">
-                        {addr.isDefault && <span className="absolute top-4 right-4 bg-primary/10 text-primary text-xs px-2 py-1 rounded">Principal</span>}
-                        <h3 className="font-medium text-[var(--foreground)] mb-1">{addr.name}</h3>
-                        <p className="text-sm text-[var(--muted)]">{addr.street}</p>
-                        <p className="text-sm text-[var(--muted)]">{addr.city}, {addr.state} {addr.zip}</p>
-                        <button onClick={async () => {
-                          if (await confirm({ title: '¿Eliminar esta dirección?', confirmText: 'Eliminar', danger: true })) {
-                            try {
-                              await api.delete(`/auth/addresses/${addr.id}`);
-                              setAddresses(addresses.filter(a => a.id !== addr.id));
-                              showNotification('Dirección eliminada correctamente', 'success');
-                            } catch (e) {
-                              showNotification('Error al eliminar la dirección', 'error');
-                            }
-                          }
-                        }} className="mt-4 text-xs text-red-500 hover:underline">Eliminar</button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-        </div>
+            {activeTab === "perfil" && <AccountProfileTab user={user} setUser={setUser} showNotification={showNotification} />}
+            {activeTab === "historial" && <AccountOrdersTab orders={orders} getOrderStatusLabel={getOrderStatusLabel} uploadingOrder={uploadingOrder} setUploadingOrder={setUploadingOrder} showNotification={showNotification} />}
+            {activeTab === "pagos" && <AccountPaymentsTab orders={orders} getOrderStatusLabel={getOrderStatusLabel} />}
+            {activeTab === "pqrs" && <AccountPqrsTab pqrsCases={pqrsCases} />}
+            {activeTab === "direcciones" && <AccountAddressesTab addresses={addresses} setAddresses={setAddresses} showAddressForm={showAddressForm} setShowAddressForm={setShowAddressForm} showNotification={showNotification} confirm={confirm} />}
+          </div>
         )}
       </main>
     </div>

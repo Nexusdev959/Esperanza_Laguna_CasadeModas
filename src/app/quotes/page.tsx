@@ -21,11 +21,10 @@ export default function QuoteGenerator() {
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      const token = localStorage.getItem('jwt_token');
-      if (token) {
+      import('@/lib/api').then(({ api, getSessionUser }) => {
+        if (!getSessionUser()) return;
         setIsAuthenticated(true);
-        import('@/lib/api').then(({ api }) => {
-          api.get('/auth/profile').then(res => {
+        api.get('/auth/profile').then(res => {
             const user = res.data;
             setClientInfo({
               name: user.name || "",
@@ -36,8 +35,7 @@ export default function QuoteGenerator() {
               address: user.address || "",
             });
           }).catch(e => console.error(e));
-        });
-      }
+      });
     }
   }, []);
 
@@ -57,7 +55,7 @@ export default function QuoteGenerator() {
   const [items, setItems] = useState<any[]>([]);
 
   useEffect(() => {
-    const saved = localStorage.getItem('pilypage_quote_items');
+    const saved = localStorage.getItem('esperanza_laguna_quote_items') || localStorage.getItem('pilypage_quote_items');
     if (saved) {
       try {
         const parsedItems = JSON.parse(saved);
@@ -74,6 +72,7 @@ export default function QuoteGenerator() {
             },
           })));
         }
+        localStorage.removeItem('esperanza_laguna_quote_items');
         localStorage.removeItem('pilypage_quote_items');
       } catch (e) {
         console.error("Error reading quote items", e);

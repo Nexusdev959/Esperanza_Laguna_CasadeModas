@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { CheckCircle, XCircle, Search, ExternalLink, Download } from "lucide-react";
 
 export function PaymentDetails({ activePayment, handleApprove, handleReject }: any) {
@@ -58,9 +59,12 @@ export function PaymentDetails({ activePayment, handleApprove, handleReject }: a
               </button>
             </div>
             <div className="border-2 border-dashed border-[var(--border-color)] rounded-2xl overflow-hidden bg-black/5 flex items-center justify-center p-2 relative group cursor-pointer">
-              <img 
-                src={activePayment.receiptUrl} 
-                alt="Comprobante de Pago" 
+              <Image
+                src={activePayment.receiptUrl}
+                alt="Comprobante de Pago"
+                width={600}
+                height={400}
+                unoptimized
                 className="max-h-[400px] object-contain w-full rounded-xl group-hover:opacity-90 transition-opacity"
               />
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity rounded-xl">

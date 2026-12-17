@@ -81,7 +81,7 @@ export const TRANSICION = {
 } as const;
 
 /** Llave de localStorage que lee /quotes (la misma que usa el carrito). */
-export const LLAVE_COTIZACION = "pilypage_quote_items";
+export const LLAVE_COTIZACION = "esperanza_laguna_quote_items";
 
 /** Marcador de los textos aún sin redactar: el cliente nunca debe verlo. */
 export const POR_CONFIRMAR = "[Contenido por confirmar]";

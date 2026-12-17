@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import useSWR from "swr";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Clock, Pause, Play } from "lucide-react";
@@ -55,14 +56,27 @@ export function PromoSlide({ product, preview = false }: { product: PromoProduct
   return (
     <div className="relative aspect-[4/3] sm:aspect-[16/9] w-full overflow-hidden bg-[#06100c]">
       {src && !fill && (
-        <img src={src} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-2xl" />
+        <Image
+          src={src}
+          alt=""
+          fill
+          sizes="100vw"
+          unoptimized={src.startsWith("blob:")}
+          aria-hidden="true"
+          draggable={false}
+          className="object-cover scale-125 opacity-50 blur-2xl"
+        />
       )}
       {src && (
-        <img
+        <Image
           src={src}
-          alt={product.promoTitle || product.name}
+          alt={`${product.promoTitle || product.name} en Medellín - Esperanza Laguna`}
+          fill
+          priority={!preview}
+          sizes="100vw"
+          unoptimized={src.startsWith("blob:")}
           draggable={false}
-          className={`absolute inset-0 h-full w-full ${fill ? "object-cover" : "object-contain object-right sm:pr-[6%]"}`}
+          className={`${fill ? "object-cover" : "object-contain object-right sm:pr-[6%]"}`}
         />
       )}
       {/* Velo de cine: oscurece a la izquierda y abajo para que el texto se lea sobre cualquier póster */}

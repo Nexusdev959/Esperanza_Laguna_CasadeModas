@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { Scissors, ClipboardList, CheckCircle2, PackageSearch, Plus, TrendingUp, Clock, X, Briefcase, Tag } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -122,7 +123,7 @@ export function WorkerDetails({ activeWorker, onTaskAssigned }: any) {
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-full overflow-hidden border border-[var(--border-color)] shrink-0 shadow-sm">
             {activeWorker.avatar ? (
-              <img src={activeWorker.avatar} alt={activeWorker.name} className="w-full h-full object-cover" />
+              <Image src={activeWorker.avatar} alt={activeWorker.name} width={64} height={64} unoptimized className="w-full h-full object-cover" />
             ) : (
               <div className="w-full h-full bg-[var(--background)] flex items-center justify-center text-xl font-bold text-[var(--muted)]">
                 {activeWorker.name.charAt(0)}

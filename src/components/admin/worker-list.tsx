@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { Search, Users, Scissors, Package, Activity } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -42,7 +43,7 @@ export function WorkerList({ workers, selectedWorker, setSelectedWorker }: any) 
                 <div className="flex items-center gap-3 mb-2">
                   <div className="w-10 h-10 rounded-full bg-[var(--background)] border border-[var(--border-color)] flex items-center justify-center overflow-hidden shrink-0">
                     {worker.avatar ? (
-                      <img src={worker.avatar} alt={worker.name} className="w-full h-full object-cover" />
+                      <Image src={worker.avatar} alt={worker.name} width={40} height={40} unoptimized className="w-full h-full object-cover" />
                     ) : (
                       <span className="font-bold text-[var(--muted)]">{worker.name.charAt(0)}</span>
                     )}

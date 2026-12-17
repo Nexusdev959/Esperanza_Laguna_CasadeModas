@@ -97,7 +97,7 @@ export function WorkerRegistrationModal({
                 <div className="space-y-4">
                   <div className="bg-primary/5 border border-primary/20 rounded-xl p-4 mb-4">
                     <p className="text-sm text-[var(--foreground)] leading-relaxed">
-                      Si el trabajador ya se registró previamente en Pilypage (ej. hizo una cotización o tiene cuenta de cliente), búscalo aquí para ascender su rol a <strong>Trabajador</strong>.
+                      Si el trabajador ya se registró previamente en Esperanza Laguna (ej. hizo una cotización o tiene cuenta de cliente), búscalo aquí para ascender su rol a <strong>Trabajador</strong>.
                     </p>
                   </div>
                   

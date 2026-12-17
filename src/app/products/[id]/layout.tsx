@@ -1,26 +1,15 @@
-import { salePrice } from "@/lib/price";
 import type { Metadata } from "next";
 import { API_URL } from "@/lib/api";
-
-// La ficha es un componente de cliente: este layout le da a Google y a WhatsApp el título, la descripción,
-// la foto y los datos de producto (precio, disponibilidad) que antes no veían.
+import {
+  JsonLdProductInput,
+  ProductJsonLd,
+  shortSeoText,
+} from "@/components/seo/AtelierJsonLd";
+import { SwrFallback } from "@/components/seo/SwrFallback";
 
 type Props = { params: Promise<{ id: string }>; children: React.ReactNode };
 
-type ApiProduct = {
-  id: string;
-  name: string;
-  description?: string;
-  price: number;
-  promoActive?: boolean;
-  promoPrice?: number | null;
-  stock?: number;
-  images?: string[];
-  ratingAvg?: number;
-  reviewsCount?: number;
-};
-
-const getProduct = async (id: string): Promise<ApiProduct | null> => {
+const getProduct = async (id: string): Promise<JsonLdProductInput | null> => {
   try {
     const res = await fetch(`${API_URL}/products/${encodeURIComponent(id)}`);
     return res.ok ? await res.json() : null;
@@ -29,55 +18,47 @@ const getProduct = async (id: string): Promise<ApiProduct | null> => {
   }
 };
 
-const shortText = (text = "", max = 155) => {
-  const clean = text.replace(/[•|]/g, " ").replace(/\s+/g, " ").trim();
-  return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean;
-};
-
-export async function generateMetadata({ params }: Omit<Props, "children">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: Omit<Props, "children">): Promise<Metadata> {
   const product = await getProduct((await params).id);
   if (!product) return {};
-  const title = `${product.name} · Esperanza Laguna`;
-  const description = shortText(product.description) || `${product.name}, confeccionado en Colombia. Envíos a todo el país.`;
+
+  const localTail = "Confección y bordado en Medellín con envíos a toda Antioquia.";
+  const excerpt = shortSeoText(product.description, 90);
+  const description = excerpt
+    ? `${product.name}. ${localTail} ${excerpt}`
+    : `${product.name}. ${localTail}`;
   const url = `/products/${product.id}`;
+  const alt = `${product.name} en Medellín - Esperanza Laguna`;
+
   return {
-    title,
+    title: product.name,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, type: "website", images: product.images?.[0] ? [{ url: product.images[0], alt: product.name }] : undefined },
+    openGraph: {
+      title: `${product.name} | Esperanza Laguna — Medellín`,
+      description,
+      url,
+      type: "website",
+      locale: "es_CO",
+      images: product.images?.[0] ? [{ url: product.images[0], alt }] : undefined,
+    },
   };
 }
 
 export default async function ProductLayout({ params, children }: Props) {
   const product = await getProduct((await params).id);
-  const jsonLd = product && {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    sku: product.id,
-    image: product.images,
-    description: shortText(product.description, 500),
-    brand: { "@type": "Brand", name: "Esperanza Laguna" },
-    offers: {
-      "@type": "Offer",
-      price: salePrice(product),
-      priceCurrency: "COP",
-      availability: product.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
-      url: `https://esperanzalaguna.com/products/${product.id}`,
-    },
-    // Solo con reseñas reales: Google penaliza calificaciones sin respaldo
-    ...(product.reviewsCount
-      ? { aggregateRating: { "@type": "AggregateRating", ratingValue: product.ratingAvg, reviewCount: product.reviewsCount } }
-      : {}),
-  };
+  const content = product ? (
+    <SwrFallback fallback={{ [`/products/${product.id}`]: product }}>{children}</SwrFallback>
+  ) : (
+    children
+  );
 
   return (
     <>
-      {jsonLd && (
-        // Se escapa "<" para que un texto del admin no pueda cerrar la etiqueta (recomendación de la guía de Next)
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      )}
-      {children}
+      {product && <ProductJsonLd product={product} />}
+      {content}
     </>
   );
 }

@@ -38,7 +38,7 @@ export function WhatsAppFloat() {
       rel="noopener noreferrer"
       aria-label="Escríbenos por WhatsApp"
       onClick={() => track("generate_lead", [], { method: "whatsapp_flotante" })}
-      className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-white font-sans text-sm font-semibold shadow-[0_10px_30px_rgba(37,211,102,0.35)] hover:bg-[#1ebe5b] hover:scale-105 active:scale-95 transition-transform motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2ec4a6]"
+      className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-[#127a39] px-4 py-3 text-white font-sans text-sm font-semibold shadow-[0_10px_30px_rgba(18,122,57,0.35)] hover:bg-[#0f6630] hover:scale-105 active:scale-95 transition-transform motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2ec4a6]"
     >
       <MessageCircle className="h-5 w-5" aria-hidden="true" />
       <span className="hidden sm:inline">Pide por WhatsApp</span>

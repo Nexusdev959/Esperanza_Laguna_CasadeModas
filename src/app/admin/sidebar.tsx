@@ -1,12 +1,13 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Package, ShoppingCart, DollarSign, Mailbox, Shirt, Ticket, MessagesSquare } from "lucide-react";
+import { LayoutDashboard, Package, ShoppingCart, DollarSign, Mailbox, Shirt, Ticket, MessagesSquare, Ruler } from "lucide-react";
 import { PanelSidebar } from "@/components/panel/panel-sidebar";
 
 const ADMIN_LINKS = [
   { href: "/admin", icon: LayoutDashboard, label: "Dashboard", exact: true },
   { href: "/admin/orders", icon: ShoppingCart, label: "Recepción de Pedidos" },
+  { href: "/admin/taller", icon: Ruler, label: "Taller y Medidas" },
   { href: "/admin/products", icon: Package, label: "Inventarios" },
   { href: "/admin/uniformes", icon: Shirt, label: "Arma tu uniforme" },
   { href: "/admin/coupons", icon: Ticket, label: "Cupones" },

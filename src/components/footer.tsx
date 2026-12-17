@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Mail, MessageSquare, ShieldCheck } from "lucide-react";
 import { whatsappLink, useStorePhone } from "@/components/whatsapp-button";
@@ -57,26 +58,26 @@ export function Footer() {
           {/* Columna 1: Identidad y Misión */}
           <div className="col-span-2 lg:col-span-1 space-y-5 lg:pr-4">
             <Link href="/" className="inline-flex items-center gap-4 group">
-              <img
+              <Image
                 src="/logos/log1.png"
-                alt="Logo"
-                width="120"
-                height="120"
+                alt="Logo Esperanza Laguna — Casa de Modas en Medellín"
+                width={120}
+                height={120}
                 className={`h-16 w-auto object-contain transition-transform duration-300 group-hover:scale-105 ${isDark ? "drop-shadow-[0_2px_12px_rgba(212,175,55,0.25)]" : "drop-shadow-[0_2px_12px_rgba(212,175,55,0.5)]"}`}
               />
               <div className="flex flex-col justify-center">
-                <img
+                <Image
                   src="/logos/log2.png"
-                  alt="Logotipo"
-                  width="400"
-                  height="80"
+                  alt="Esperanza Laguna — Casa de Modas"
+                  width={400}
+                  height={80}
                   className="h-10 w-auto object-contain dark:hidden"
                 />
-                <img
+                <Image
                   src="/logos/log3.png"
-                  alt="Logotipo"
-                  width="400"
-                  height="80"
+                  alt="Esperanza Laguna — Casa de Modas"
+                  width={400}
+                  height={80}
                   className="h-10 w-auto object-contain hidden dark:block drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]"
                 />
               </div>
@@ -217,11 +218,11 @@ export function Footer() {
           <div className="flex items-center justify-center gap-2 opacity-60 hover:opacity-100 transition-opacity duration-300">
             <span className={`text-[11px] tracking-wider uppercase ${isDark ? "text-[#788a83]" : "text-[#5e6e68]"}`}>Designed by</span>
             {mounted && (
-              <img 
+              <Image 
                 src={isDark ? "/logos/log5.png" : "/logos/log4.png"} 
-                alt="Designer Logo" 
-                width="200"
-                height="40"
+                alt="Diseño web Esperanza Laguna" 
+                width={200}
+                height={40}
                 className="h-5 w-auto object-contain brightness-90 contrast-125" 
               />
             )}

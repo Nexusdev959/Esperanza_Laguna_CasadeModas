@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
-import { API_URL } from "@/lib/api";
+import { API_URL } from "../lib/api.ts";
 
 const SITE = "https://esperanzalaguna.com";
 
-const pages = [
+const STATIC_PAGES = [
   "",
   "/catalogo",
   "/clubes",
@@ -19,19 +19,28 @@ const pages = [
   "/legal/legal-notice",
 ];
 
-// Cada producto con su propia URL: es lo que la gente busca en Google ("cinta de nombre conquistadores")
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let products: { id: string; updatedAt?: string; isPublished?: boolean }[] = [];
   try {
-    const res = await fetch(`${API_URL}/products`);
+    const res = await fetch(`${API_URL}/products`, { next: { revalidate: 3600 } });
     if (res.ok) products = await res.json();
   } catch {
-    // Si la API no responde, el sitemap sale igual con las páginas fijas
+    // Fallback to static routes if API is temporarily unreachable
   }
+
   return [
-    ...pages.map((path) => ({ url: `${SITE}${path}` })),
+    ...STATIC_PAGES.map((path) => ({
+      url: `${SITE}${path}`,
+      changeFrequency: (path === "" || path === "/catalogo" ? "daily" : "weekly") as "daily" | "weekly",
+      priority: path === "" ? 1.0 : path === "/catalogo" ? 0.9 : 0.7,
+    })),
     ...products
       .filter((p) => p.isPublished !== false)
-      .map((p) => ({ url: `${SITE}/products/${p.id}`, lastModified: p.updatedAt })),
+      .map((p) => ({
+        url: `${SITE}/products/${p.id}`,
+        lastModified: p.updatedAt,
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      })),
   ];
 }

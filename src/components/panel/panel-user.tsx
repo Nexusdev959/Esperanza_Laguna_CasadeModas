@@ -45,10 +45,6 @@ export function PanelUserProvider({ allowedRoles, children }: { allowedRoles?: s
   const [user, setUser] = useState<PanelUser | null>(null);
 
   useEffect(() => {
-    if (!localStorage.getItem("jwt_token")) {
-      window.location.replace("/login");
-      return;
-    }
     api
       .get("/auth/profile")
       .then((res) => {

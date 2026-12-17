@@ -5,12 +5,13 @@ import { GoogleLogin } from '@react-oauth/google';
 import { Button } from "@/components/ui/button";
 import { Mail, Lock, ArrowRight, Sparkles } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { AnimateIn } from "@/components/ui/animate-in";
 import { useNotification } from "@/components/ui/notification-provider";
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "@/lib/api";
+import { api, getSessionUser, setSessionUser } from "@/lib/api";
 import { useTheme } from "next-themes";
 
 export default function LoginPage() {
@@ -28,18 +29,9 @@ export default function LoginPage() {
 
   useEffect(() => {
     setMounted(true);
-    const token = localStorage.getItem('jwt_token');
-    if (token) {
-      try {
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        if (payload.role === 'ADMIN' || payload.role === 'SUPERADMIN') {
-          router.replace("/admin");
-        } else {
-          router.replace("/account");
-        }
-      } catch (e) {
-        // Invalid token, do nothing
-      }
+    const user = getSessionUser();
+    if (user) {
+      router.replace(user.role === 'ADMIN' || user.role === 'SUPERADMIN' ? "/admin" : "/account");
     }
   }, []);
 
@@ -48,7 +40,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const res = await api.post('/auth/login', { email, password });
-      localStorage.setItem('jwt_token', res.data.token);
+      setSessionUser(res.data.user);
       
       const role = res.data.user.role;
       router.replace(role === 'ADMIN' || role === 'SUPERADMIN' ? "/admin" : "/account");
@@ -73,7 +65,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const res = await api.post('/auth/google', { token: credentialResponse.credential });
-      localStorage.setItem('jwt_token', res.data.token);
+      setSessionUser(res.data.user);
       
       const role = res.data.user.role;
       router.replace(role === 'ADMIN' || role === 'SUPERADMIN' ? "/admin" : "/account");
@@ -102,12 +94,19 @@ export default function LoginPage() {
             
             <div className="mb-4 sm:mb-6 flex justify-center">
               <Link href="/">
-                <img src="/logos/log1.png" alt="Logo Pilypage" className="h-[65px] sm:h-[90px] w-auto object-contain hover:scale-105 transition-transform drop-shadow-md" />
+                <Image
+                  src="/logos/log1.png"
+                  alt="Logo Esperanza Laguna — Casa de Modas"
+                  width={90}
+                  height={90}
+                  priority
+                  className="h-[65px] sm:h-[90px] w-auto object-contain hover:scale-105 transition-transform drop-shadow-md"
+                />
               </Link>
             </div>
             
             <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[var(--foreground)] mb-1 sm:mb-2 text-center tracking-tight drop-shadow-sm">Bienvenido de vuelta</h1>
-            <p className="hidden sm:block text-[var(--muted)] text-sm mb-8 text-center leading-relaxed">Ingresa a tu cuenta para continuar tu experiencia Pilypage.</p>
+            <p className="hidden sm:block text-[var(--muted)] text-sm mb-8 text-center leading-relaxed">Ingresa a tu cuenta para continuar tu experiencia en Esperanza Laguna.</p>
             
             <form className="w-full space-y-4 sm:space-y-5 mt-2 sm:mt-0" onSubmit={handleLogin}>
               <div className="space-y-1.5">

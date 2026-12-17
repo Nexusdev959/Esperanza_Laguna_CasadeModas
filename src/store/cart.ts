@@ -121,7 +121,15 @@ export const useCartStore = create<CartStore>()(
       },
     }),
     {
-      name: 'pilypage-cart',
+      name: 'esperanza-laguna-cart',
+      onRehydrateStorage: () => () => {
+        if (typeof window === 'undefined') return;
+        const legacy = localStorage.getItem('pilypage-cart');
+        if (legacy && !localStorage.getItem('esperanza-laguna-cart')) {
+          localStorage.setItem('esperanza-laguna-cart', legacy);
+        }
+        if (legacy) localStorage.removeItem('pilypage-cart');
+      },
     }
   )
 );

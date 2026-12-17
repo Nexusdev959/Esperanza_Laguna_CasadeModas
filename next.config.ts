@@ -10,7 +10,10 @@ const withPWA = withPWAInit({
 // La sesión vive en localStorage: si alguien lograra inyectar un <script src> ajeno, aquí se bloquea.
 // Si se agrega un servicio externo nuevo (otro pago, otro mapa, otro chat), hay que sumarlo a su lista.
 const isDev = process.env.NODE_ENV === "development";
-const apiOrigin = new URL(process.env.NEXT_PUBLIC_API_URL || "https://api.esperanzalaguna.com/api/v1").origin;
+const apiOrigin = new URL(
+  process.env.NEXT_PUBLIC_API_URL ||
+    (isDev ? "http://localhost:4000/api/v1" : "https://api.esperanzalaguna.com/api/v1")
+).origin;
 const CSP = [
   "default-src 'self'",
   // 'unsafe-inline': Next inyecta scripts en línea para hidratar; el resto de orígenes es explícito
@@ -31,6 +34,7 @@ const CSP = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  compress: true,
   poweredByHeader: false, // no anunciar el framework (x-powered-by: Next.js)
   // Módulos sin conectar a la API todavía: se ocultan en esta versión. Para activarlos, quitar la ruta de esta lista.
   async redirects() {
@@ -55,9 +59,9 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [
           { key: "Content-Security-Policy", value: CSP },
-          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
           { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
@@ -66,19 +70,12 @@ const nextConfig: NextConfig = {
   },
   turbopack: {},
   images: {
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-        port: "",
-        pathname: "/**",
-      },
-      {
-        protocol: "https",
-        hostname: "images.pexels.com",
-        port: "",
-        pathname: "/**",
-      },
+      { protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" },
+      { protocol: "https", hostname: "images.unsplash.com", pathname: "/**" },
+      { protocol: "https", hostname: "images.pexels.com", pathname: "/**" },
+      { protocol: "https", hostname: "via.placeholder.com", pathname: "/**" },
     ],
   },
 };

@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/account", "/checkout", "/worker", "/reset-password"],
+      disallow: ["/admin", "/api", "/account", "/checkout", "/worker", "/reset-password"],
     },
     sitemap: "https://esperanzalaguna.com/sitemap.xml",
   };

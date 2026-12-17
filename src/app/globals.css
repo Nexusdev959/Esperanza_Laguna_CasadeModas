@@ -118,3 +118,22 @@
 /* Promociones: barra que mide el tiempo de cada póster */
 @keyframes promo-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .promo-progress { animation-name: promo-progress; animation-timing-function: linear; animation-fill-mode: forwards; }
+
+@keyframes atelierFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
